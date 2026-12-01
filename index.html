@@ -1,126 +1,121 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FloraDesk - Gestion de pépinière et météo agricole">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FloraDesk - Gestion de pépinière et météo agricole"
+    />
 
     <title>FloraDesk | Gestion de pépinière</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css" />
     <script src="js/main.js" defer></script>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <!-- Header -->
     <header class="header">
-        <div class="container">
-            <a href="#" class="logo">FloraDesk</a>
+      <div class="container">
+        <a href="#" class="logo">FloraDesk</a>
 
-            <nav class="navigation" aria-label="Navigation principale">
-                <a href="#dashboard">Tableau de bord</a>
-                <a href="#weather">Météo</a>
-                <a href="#inventory">Inventaire</a>
-            </nav>
-        </div>
+        <nav class="navigation" aria-label="Navigation principale">
+          <a href="#dashboard">Tableau de bord</a>
+          <a href="#weather">Météo</a>
+          <a href="#inventory">Inventaire</a>
+        </nav>
+      </div>
     </header>
 
     <main class="container">
+      <!-- Dashboard -->
+      <section id="dashboard" class="dashboard">
+        <h1>Tableau de bord</h1>
 
-        <!-- Dashboard -->
-        <section id="dashboard" class="dashboard">
-            <h1>Tableau de bord</h1>
+        <div class="kpi-container">
+          <article class="kpi-card">
+            <h2>Références</h2>
+            <p id="total-references">0</p>
+          </article>
 
-            <div class="kpi-container">
+          <article class="kpi-card">
+            <h2>Quantité en stock</h2>
+            <p id="total-quantity">0</p>
+          </article>
 
-                <article class="kpi-card">
-                    <h2>Références</h2>
-                    <p id="total-references">0</p>
-                </article>
+          <article class="kpi-card">
+            <h2>Valeur du stock</h2>
+            <p id="total-value">0 DH</p>
+          </article>
+        </div>
+      </section>
 
-                <article class="kpi-card">
-                    <h2>Quantité en stock</h2>
-                    <p id="total-quantity">0</p>
-                </article>
+      <!-- Weather -->
+      <section id="weather" class="weather">
+        <h2>Météo agricole</h2>
 
-                <article class="kpi-card">
-                    <h2>Valeur du stock</h2>
-                    <p id="total-value">0 DH</p>
-                </article>
+        <div class="weather-search">
+          <label for="city-input">Choisir une ville</label>
+          <input
+            type="text"
+            id="city-input"
+            placeholder="Ex : Nador, Agadir..."
+            autocomplete="off"
+            aria-describedby="weather-results"
+          />
 
-            </div>
-        </section>
+          <button type="button" id="weather-button">Consulter</button>
+        </div>
 
-        <!-- Weather -->
-        <section id="weather" class="weather">
-            <h2>Météo agricole</h2>
+        <div id="weather-results" aria-live="polite">
+          <p>Sélectionnez une ville pour consulter la météo.</p>
+        </div>
+      </section>
 
-            <div class="weather-search">
-                <label for="city-input">Choisir une ville</label>
-                <input
-                    type="text"
-                    id="city-input"
-                    placeholder="Ex : Nador, Agadir..."
-                >
+      <!-- Inventory -->
+      <section id="inventory" class="inventory">
+        <h2>Inventaire des plantes</h2>
 
-                <button type="button" id="weather-button">
-                    Consulter
-                </button>
-            </div>
+        <div class="inventory-controls">
+          <label for="search-input">Rechercher une plante</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Nom commun ou scientifique..."
+            aria-label="Rechercher par nom commun ou scientifique"
+          />
 
-            <div id="weather-results" aria-live="polite">
-                <p>Sélectionnez une ville pour consulter la météo.</p>
-            </div>
-        </section>
+          <label for="category-filter">Catégorie</label>
+          <select id="category-filter">
+            <option value="">Toutes les catégories</option>
+            <option value="Intérieur">Intérieur</option>
+            <option value="Aromatique">Aromatique</option>
+            <option value="Arbre fruitier">Arbre fruitier</option>
+            <option value="Succulente">Succulente</option>
+          </select>
 
-        <!-- Inventory -->
-        <section id="inventory" class="inventory">
-            <h2>Inventaire des plantes</h2>
+          <label for="sort-select">Trier par</label>
+          <select id="sort-select">
+            <option value="name-asc">Nom A-Z</option>
+            <option value="name-desc">Nom Z-A</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="quantity">Quantité</option>
+          </select>
+        </div>
 
-            <div class="inventory-controls">
-
-                <label for="search-input">Rechercher une plante</label>
-                <input
-                    type="search"
-                    id="search-input"
-                    placeholder="Nom commun ou scientifique..."
-                >
-
-                <label for="category-filter">Catégorie</label>
-                <select id="category-filter">
-                    <option value="">Toutes les catégories</option>
-                    <option value="Intérieur">Intérieur</option>
-                    <option value="Aromatique">Aromatique</option>
-                    <option value="Arbre fruitier">Arbre fruitier</option>
-                    <option value="Succulente">Succulente</option>
-                </select>
-
-                <label for="sort-select">Trier par</label>
-                <select id="sort-select">
-                    <option value="name-asc">Nom A-Z</option>
-                    <option value="name-desc">Nom Z-A</option>
-                    <option value="price-asc">Prix croissant</option>
-                    <option value="price-desc">Prix décroissant</option>
-                    <option value="quantity">Quantité</option>
-                </select>
-
-            </div>
-
-            <div class="plant-grid" id="plant-grid" aria-live="polite">
-                <!-- Plant cards will be generated with JavaScript -->
-            </div>
-        </section>
-
+        <div class="plant-grid" id="plant-grid" aria-live="polite">
+          <!-- Plant cards will be generated with JavaScript -->
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 FloraDesk. Tous droits réservés.</p>
-        </div>
+      <div class="container">
+        <p>&copy; 2026 FloraDesk. Tous droits réservés.</p>
+      </div>
     </footer>
-
-</body>
+  </body>
 </html>

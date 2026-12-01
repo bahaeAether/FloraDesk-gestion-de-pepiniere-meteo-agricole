@@ -369,3 +369,41 @@ button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ACCESSIBILITY */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+/* Make interactive elements easier to identify */
+a,
+button,
+input,
+select {
+  transition: all var(--transition);
+}
+
+/* Prevent focus indicators from being hidden */
+html {
+  scroll-padding-top: 100px;
+}
+/* READABILITY */
+
+label {
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+button {
+  font-weight: 600;
+}
