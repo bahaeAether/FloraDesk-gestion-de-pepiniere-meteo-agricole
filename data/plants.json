@@ -1,0 +1,62 @@
+[
+  {
+    "id": "plant-001",
+    "nom": "Monstera Deliciosa",
+    "nomScientifique": "Monstera deliciosa",
+    "categorie": "Intérieur",
+    "exposition": "Lumière indirecte",
+    "quantite": 12,
+    "prix": 150,
+    "image": ""
+  },
+  {
+    "id": "plant-002",
+    "nom": "Lavande",
+    "nomScientifique": "Lavandula",
+    "categorie": "Aromatique",
+    "exposition": "Plein soleil",
+    "quantite": 4,
+    "prix": 45,
+    "image": ""
+  },
+  {
+    "id": "plant-003",
+    "nom": "Citronnier",
+    "nomScientifique": "Citrus limon",
+    "categorie": "Arbre fruitier",
+    "exposition": "Plein soleil",
+    "quantite": 8,
+    "prix": 120,
+    "image": ""
+  },
+  {
+    "id": "plant-004",
+    "nom": "Aloe Vera",
+    "nomScientifique": "Aloe barbadensis miller",
+    "categorie": "Succulente",
+    "exposition": "Lumière directe",
+    "quantite": 20,
+    "prix": 60,
+    "image": ""
+  },
+  {
+    "id": "plant-005",
+    "nom": "Ficus Lyrata",
+    "nomScientifique": "Ficus lyrata",
+    "categorie": "Intérieur",
+    "exposition": "Lumière indirecte",
+    "quantite": 3,
+    "prix": 180,
+    "image": ""
+  },
+  {
+    "id": "plant-006",
+    "nom": "Romarin",
+    "nomScientifique": "Salvia rosmarinus",
+    "categorie": "Aromatique",
+    "exposition": "Plein soleil",
+    "quantite": 15,
+    "prix": 35,
+    "image": ""
+  }
+]
