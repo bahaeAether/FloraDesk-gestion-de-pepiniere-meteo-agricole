@@ -370,7 +370,9 @@ button:hover {
   }
 }
 
-/* ACCESSIBILITY */
+/* ==============================
+   ACCESSIBILITY
+============================== */
 
 a:focus-visible,
 button:focus-visible,
@@ -380,7 +382,6 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
-/* Make interactive elements easier to identify */
 a,
 button,
 input,
@@ -388,11 +389,13 @@ select {
   transition: all var(--transition);
 }
 
-/* Prevent focus indicators from being hidden */
 html {
   scroll-padding-top: 100px;
 }
-/* READABILITY */
+
+/* ==============================
+   READABILITY
+============================== */
 
 label {
   color: var(--color-text);
@@ -406,4 +409,40 @@ input::placeholder {
 
 button {
   font-weight: 600;
+}
+
+/* ==============================
+   PLANT CARDS
+============================== */
+
+.plant-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition),
+                box-shadow var(--transition);
+}
+
+.plant-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.plant-card h3 {
+    color: var(--color-primary);
+    font-size: 1.15rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.plant-card p {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.35rem;
+}
+
+.plant-card p:nth-child(2) {
+    font-style: italic;
+    margin-bottom: var(--spacing-sm);
 }
