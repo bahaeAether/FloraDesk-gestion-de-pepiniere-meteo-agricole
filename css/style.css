@@ -57,3 +57,216 @@ input,
 select {
   font: inherit;
 }
+
+/* ==============================
+   HEADER
+============================== */
+
+.header {
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 75px;
+}
+
+.logo {
+    color: var(--color-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+}
+
+.navigation a {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    transition: color var(--transition);
+}
+
+.navigation a:hover {
+    color: var(--color-primary);
+}
+
+/* ==============================
+   MAIN LAYOUT
+============================== */
+
+.container {
+    width: min(1440px, 92%);
+    margin: 0 auto;
+}
+
+main.container {
+    padding-top: var(--spacing-xl);
+    padding-bottom: var(--spacing-xl);
+}
+
+section {
+    margin-bottom: var(--spacing-xl);
+}
+
+section > h1,
+section > h2 {
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text);
+}
+
+section > h1 {
+    font-size: 1.8rem;
+}
+
+section > h2 {
+    font-size: 1.4rem;
+}
+
+/* ==============================
+   DASHBOARD
+============================== */
+
+.kpi-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-md);
+}
+
+.kpi-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.kpi-card h2 {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: var(--spacing-sm);
+}
+
+.kpi-card p {
+    color: var(--color-primary);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+/* ==============================
+   WEATHER
+============================== */
+
+.weather {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.weather-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.weather-search label {
+    width: 100%;
+    font-weight: 600;
+}
+
+.weather-search input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.weather-search input,
+.inventory-controls input,
+.inventory-controls select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--color-primary);
+}
+
+button {
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-primary);
+    color: white;
+    cursor: pointer;
+    transition: background-color var(--transition);
+}
+
+button:hover {
+    background-color: var(--color-primary-dark);
+}
+
+#weather-results {
+    margin-top: var(--spacing-md);
+    color: var(--color-muted);
+}
+
+/* ==============================
+   INVENTORY
+============================== */
+
+.inventory-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+}
+
+.inventory-controls label {
+    font-weight: 600;
+}
+
+.inventory-controls input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.inventory-controls select {
+    min-width: 160px;
+    cursor: pointer;
+}
+
+.plant-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-md);
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.footer {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding: var(--spacing-lg) 0;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
