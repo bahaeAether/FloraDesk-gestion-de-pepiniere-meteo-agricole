@@ -215,6 +215,8 @@ async function loadPlants() {
     displayPlants(plants);
 
     updateTotalReferences();
+
+    updateStockKPIs();
   } catch (error) {
     console.error("Erreur :", error);
 
@@ -333,6 +335,8 @@ function addPlant() {
   displayPlants(plants);
 
   updateTotalReferences();
+
+  updateStockKPIs();
 }
 
 function updatePlant() {
@@ -358,6 +362,8 @@ function updatePlant() {
 
   displayPlants(plants);
 
+  updateStockKPIs();
+
   document.getElementById("edit-plant").hidden = true;
   document.getElementById("edit-plant-form").reset();
 }
@@ -370,6 +376,8 @@ function deletePlant(plantId) {
   displayPlants(plants);
 
   updateTotalReferences();
+
+  updateStockKPIs();
 }
 
 loadPlants();
@@ -406,4 +414,19 @@ function updateTotalReferences() {
   const totalReferences = document.getElementById("total-references");
 
   totalReferences.textContent = plants.length;
+}
+
+function updateStockKPIs() {
+  const totalQuantity = plants.reduce(function (total, plant) {
+    return total + plant.quantite;
+  }, 0);
+
+  const totalValue = plants.reduce(function (total, plant) {
+    return total + plant.quantite * plant.prix;
+  }, 0);
+
+  document.getElementById("total-quantity").textContent = totalQuantity;
+
+  document.getElementById("total-value").textContent =
+    `${totalValue.toFixed(2)} DH`;
 }
