@@ -230,7 +230,7 @@ button:hover {
    ADD PLANT FORM
 ============================== */
 
-.add-plant {
+.add-plant .edit-plant {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-lg);
@@ -238,7 +238,8 @@ button:hover {
   box-shadow: var(--shadow-sm);
 }
 
-#plant-form {
+#plant-form,
+#edit-plant-form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--spacing-md);
@@ -264,15 +265,16 @@ button:hover {
   color: var(--color-text);
 }
 
-#plant-form button {
+#plant-form button,
+#edit-plant-form button {
   width: fit-content;
   align-self: end;
 }
 
 .error-message {
-    color: var(--color-danger);
-    font-size: 0.85rem;
-    min-height: 1.2rem;
+  color: var(--color-danger);
+  font-size: 0.85rem;
+  min-height: 1.2rem;
 }
 
 /* ==============================
@@ -418,11 +420,13 @@ button:hover {
     grid-template-columns: 1fr;
   }
 
-  #plant-form {
+  #plant-form,
+  #edit-plant-form {
     grid-template-columns: 1fr;
   }
 
-  #plant-form button {
+  #plant-form button,
+  #edit-plant-form button {
     width: 100%;
   }
 }
