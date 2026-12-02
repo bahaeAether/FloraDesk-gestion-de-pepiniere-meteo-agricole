@@ -265,7 +265,9 @@ function displayPlants(plants) {
         `Voulez-vous vraiment supprimer ${plant.nom} ?`,
       );
 
-      console.log(confirmed);
+      if (confirmed) {
+        deletePlant(plant.id);
+      }
     });
 
     card.append(
@@ -354,6 +356,14 @@ function updatePlant() {
 
   document.getElementById("edit-plant").hidden = true;
   document.getElementById("edit-plant-form").reset();
+}
+
+function deletePlant(plantId) {
+  plants = plants.filter(function (plant) {
+    return plant.id !== plantId;
+  });
+
+  displayPlants(plants);
 }
 
 loadPlants();
