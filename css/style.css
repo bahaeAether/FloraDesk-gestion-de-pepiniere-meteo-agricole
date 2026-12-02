@@ -227,6 +227,49 @@ button:hover {
 }
 
 /* ==============================
+   ADD PLANT FORM
+============================== */
+
+.add-plant {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+#plant-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.form-group label {
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+#plant-form button {
+  width: fit-content;
+  align-self: end;
+}
+
+/* ==============================
    INVENTORY
 ============================== */
 
@@ -368,6 +411,14 @@ button:hover {
   .plant-grid {
     grid-template-columns: 1fr;
   }
+
+  #plant-form {
+    grid-template-columns: 1fr;
+  }
+
+  #plant-form button {
+    width: 100%;
+  }
 }
 
 /* ==============================
@@ -416,33 +467,34 @@ button {
 ============================== */
 
 .plant-card {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-lg);
-    padding: var(--spacing-lg);
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition),
-                box-shadow var(--transition);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 
 .plant-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
 }
 
 .plant-card h3 {
-    color: var(--color-primary);
-    font-size: 1.15rem;
-    margin-bottom: var(--spacing-sm);
+  color: var(--color-primary);
+  font-size: 1.15rem;
+  margin-bottom: var(--spacing-sm);
 }
 
 .plant-card p {
-    color: var(--color-muted);
-    font-size: 0.9rem;
-    margin-bottom: 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
 }
 
 .plant-card p:nth-child(2) {
-    font-style: italic;
-    margin-bottom: var(--spacing-sm);
+  font-style: italic;
+  margin-bottom: var(--spacing-sm);
 }
