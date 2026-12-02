@@ -317,8 +317,20 @@ button:hover {
   gap: var(--spacing-md);
 }
 
+.stock-warning {
+  display: inline-block;
+  margin-left: var(--spacing-xs);
+  padding: 0.3rem 0.6rem;
+  background-color: #fce8e6;
+  color: #c65d50;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: var(--border-radius-sm);
+  vertical-align: middle;
+}
 .edit-button {
   margin-right: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
 }
 
 .delete-button {

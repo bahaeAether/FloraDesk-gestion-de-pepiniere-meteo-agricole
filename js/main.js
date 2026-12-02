@@ -247,6 +247,15 @@ function displayPlants(plants) {
     const quantity = document.createElement("p");
     quantity.textContent = `Quantité : ${plant.quantite}`;
 
+    if (plant.quantite <= 5) {
+      const stockWarning = document.createElement("span");
+
+      stockWarning.classList.add("stock-warning");
+      stockWarning.textContent = "Stock critique";
+
+      quantity.appendChild(stockWarning);
+    }
+
     const price = document.createElement("p");
     price.textContent = `Prix : ${plant.prix} DH`;
 
