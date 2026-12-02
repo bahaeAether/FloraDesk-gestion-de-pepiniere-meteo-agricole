@@ -269,6 +269,12 @@ button:hover {
   align-self: end;
 }
 
+.error-message {
+    color: var(--color-danger);
+    font-size: 0.85rem;
+    min-height: 1.2rem;
+}
+
 /* ==============================
    INVENTORY
 ============================== */
