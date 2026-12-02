@@ -119,6 +119,83 @@ function validateForm() {
   return isValid;
 }
 
+function validateEditForm() {
+  let isValid = true;
+
+  const name = document.getElementById("edit-plant-name").value.trim();
+  const scientificName = document
+    .getElementById("edit-plant-scientific-name")
+    .value.trim();
+  const category = document.getElementById("edit-plant-category").value;
+  const exposure = document.getElementById("edit-plant-exposure").value;
+  const quantity = document.getElementById("edit-plant-quantity").value;
+  const price = document.getElementById("edit-plant-price").value;
+  const image = document.getElementById("edit-plant-image").value.trim();
+
+  if (!validateName(name)) {
+    showError(
+      "edit-name-error",
+      "Le nom doit contenir entre 2 et 50 caractères valides.",
+    );
+    isValid = false;
+  } else {
+    showError("edit-name-error", "");
+  }
+
+  if (!validateScientificName(scientificName)) {
+    showError(
+      "edit-scientific-name-error",
+      "Le nom scientifique est invalide.",
+    );
+    isValid = false;
+  } else {
+    showError("edit-scientific-name-error", "");
+  }
+
+  if (!validateCategory(category)) {
+    showError("edit-category-error", "Veuillez choisir une catégorie.");
+    isValid = false;
+  } else {
+    showError("edit-category-error", "");
+  }
+
+  if (!validateExposure(exposure)) {
+    showError("edit-exposure-error", "Veuillez choisir une exposition.");
+    isValid = false;
+  } else {
+    showError("edit-exposure-error", "");
+  }
+
+  if (!validateQuantity(quantity)) {
+    showError(
+      "edit-quantity-error",
+      "La quantité doit être un entier positif ou nul.",
+    );
+    isValid = false;
+  } else {
+    showError("edit-quantity-error", "");
+  }
+
+  if (!validatePrice(price)) {
+    showError(
+      "edit-price-error",
+      "Le prix doit être un nombre supérieur à zéro.",
+    );
+    isValid = false;
+  } else {
+    showError("edit-price-error", "");
+  }
+
+  if (!validateImageUrl(image)) {
+    showError("edit-image-error", "Veuillez saisir une URL d'image valide.");
+    isValid = false;
+  } else {
+    showError("edit-image-error", "");
+  }
+
+  return isValid;
+}
+
 function showError(elementId, message) {
   document.getElementById(elementId).textContent = message;
 }
@@ -238,6 +315,33 @@ function addPlant() {
   displayPlants(plants);
 }
 
+function updatePlant() {
+  const plantId = document.getElementById("edit-plant-id").value;
+
+  const plant = plants.find(function (item) {
+    return item.id === plantId;
+  });
+
+  if (!plant) {
+    return;
+  }
+
+  plant.nom = document.getElementById("edit-plant-name").value.trim();
+  plant.nomScientifique = document
+    .getElementById("edit-plant-scientific-name")
+    .value.trim();
+  plant.categorie = document.getElementById("edit-plant-category").value;
+  plant.exposition = document.getElementById("edit-plant-exposure").value;
+  plant.quantite = Number(document.getElementById("edit-plant-quantity").value);
+  plant.prix = Number(document.getElementById("edit-plant-price").value);
+  plant.image = document.getElementById("edit-plant-image").value.trim();
+
+  displayPlants(plants);
+
+  document.getElementById("edit-plant").hidden = true;
+  document.getElementById("edit-plant-form").reset();
+}
+
 loadPlants();
 
 const plantForm = document.getElementById("plant-form");
@@ -254,6 +358,16 @@ plantForm.addEventListener("submit", function (event) {
 const cancelEditButton = document.getElementById("cancel-edit");
 
 cancelEditButton.addEventListener("click", function () {
-    document.getElementById("edit-plant").hidden = true;
-    document.getElementById("edit-plant-form").reset();
+  document.getElementById("edit-plant").hidden = true;
+  document.getElementById("edit-plant-form").reset();
+});
+
+const editPlantForm = document.getElementById("edit-plant-form");
+
+editPlantForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  if (validateEditForm()) {
+    updatePlant();
+  }
 });
