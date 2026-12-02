@@ -213,6 +213,8 @@ async function loadPlants() {
     plants = await response.json();
 
     displayPlants(plants);
+
+    updateTotalReferences();
   } catch (error) {
     console.error("Erreur :", error);
 
@@ -329,6 +331,8 @@ function addPlant() {
   plants.push(newPlant);
 
   displayPlants(plants);
+
+  updateTotalReferences();
 }
 
 function updatePlant() {
@@ -364,6 +368,8 @@ function deletePlant(plantId) {
   });
 
   displayPlants(plants);
+
+  updateTotalReferences();
 }
 
 loadPlants();
@@ -395,3 +401,9 @@ editPlantForm.addEventListener("submit", function (event) {
     updatePlant();
   }
 });
+
+function updateTotalReferences() {
+  const totalReferences = document.getElementById("total-references");
+
+  totalReferences.textContent = plants.length;
+}
