@@ -255,6 +255,19 @@ function displayPlants(plants) {
       openEditForm(plant.id);
     });
 
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Supprimer";
+    deleteButton.classList.add("delete-button");
+
+    deleteButton.addEventListener("click", function () {
+      const confirmed = confirm(
+        `Voulez-vous vraiment supprimer ${plant.nom} ?`,
+      );
+
+      console.log(confirmed);
+    });
+
     card.append(
       name,
       scientificName,
@@ -263,6 +276,7 @@ function displayPlants(plants) {
       quantity,
       price,
       editButton,
+      deleteButton,
     );
 
     plantGrid.appendChild(card);

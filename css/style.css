@@ -317,6 +317,18 @@ button:hover {
   gap: var(--spacing-md);
 }
 
+.edit-button {
+  margin-right: var(--spacing-xs);
+}
+
+.delete-button {
+  background-color: var(--color-danger);
+}
+
+.delete-button:hover {
+  background-color: #a9473c;
+}
+
 /* ==============================
    FOOTER
 ============================== */
