@@ -169,9 +169,53 @@ function displayPlants(plants) {
     const price = document.createElement("p");
     price.textContent = `Prix : ${plant.prix} DH`;
 
-    card.append(name, scientificName, category, exposure, quantity, price);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Modifier";
+    editButton.classList.add("edit-button");
+
+    editButton.addEventListener("click", function () {
+      openEditForm(plant.id);
+    });
+
+    card.append(
+      name,
+      scientificName,
+      category,
+      exposure,
+      quantity,
+      price,
+      editButton,
+    );
 
     plantGrid.appendChild(card);
+  });
+}
+
+function openEditForm(plantId) {
+  const plant = plants.find(function (item) {
+    return item.id === plantId;
+  });
+
+  if (!plant) {
+    return;
+  }
+
+  document.getElementById("edit-plant-id").value = plant.id;
+  document.getElementById("edit-plant-name").value = plant.nom;
+  document.getElementById("edit-plant-scientific-name").value =
+    plant.nomScientifique;
+  document.getElementById("edit-plant-category").value = plant.categorie;
+  document.getElementById("edit-plant-exposure").value = plant.exposition;
+  document.getElementById("edit-plant-quantity").value = plant.quantite;
+  document.getElementById("edit-plant-price").value = plant.prix;
+  document.getElementById("edit-plant-image").value = plant.image;
+
+  const plantElement = document.getElementById("edit-plant");
+
+  plantElement.hidden = false;
+  plantElement.scrollIntoView({
+    behavior: "smooth",
   });
 }
 
@@ -205,4 +249,11 @@ plantForm.addEventListener("submit", function (event) {
     addPlant();
     plantForm.reset();
   }
+});
+
+const cancelEditButton = document.getElementById("cancel-edit");
+
+cancelEditButton.addEventListener("click", function () {
+    document.getElementById("edit-plant").hidden = true;
+    document.getElementById("edit-plant-form").reset();
 });
