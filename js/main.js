@@ -663,3 +663,70 @@ function getWateringAdvice(weatherCode) {
       return "Conditions météo inconnues : vérifiez l'humidité du sol avant d'arroser.";
   }
 }
+
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-select");
+
+function applyFilters() {
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
+
+  const filteredPlants = plants.filter(function (plant) {
+    const matchesSearch =
+      plant.nom.toLowerCase().includes(searchTerm) ||
+      plant.nomScientifique.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      selectedCategory === "" || plant.categorie === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const sortedPlants = sortPlants(filteredPlants);
+  displayPlants(sortedPlants);
+}
+
+function sortPlants(plantsToSort) {
+  const sortedPlants = [...plantsToSort];
+
+  switch (sortSelect.value) {
+    case "name-asc":
+      sortedPlants.sort(function (a, b) {
+        return a.nom.localeCompare(b.nom, "fr");
+      });
+      break;
+
+    case "name-desc":
+      sortedPlants.sort(function (a, b) {
+        return b.nom.localeCompare(a.nom, "fr");
+      });
+      break;
+
+    case "price-asc":
+      sortedPlants.sort(function (a, b) {
+        return a.prix - b.prix;
+      });
+      break;
+
+    case "price-desc":
+      sortedPlants.sort(function (a, b) {
+        return b.prix - a.prix;
+      });
+      break;
+
+    case "quantity":
+      sortedPlants.sort(function (a, b) {
+        return a.quantite - b.quantite;
+      });
+      break;
+  }
+
+  return sortedPlants;
+}
+
+searchInput.addEventListener("input", applyFilters);
+
+categoryFilter.addEventListener("change", applyFilters);
+
+sortSelect.addEventListener("change", applyFilters);
