@@ -2,12 +2,18 @@ let plants = [];
 
 function validateName(name) {
   const nameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,50}$/;
-  return nameRegex.test(name.trim());
+  const exist = plants.some((plant) => {
+    plant.nom === name;
+  });
+  return nameRegex.test(name.trim()) && !exist;
 }
 
 function validateScientificName(name) {
   const scientificNameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,80}$/;
-  return name === "" || scientificNameRegex.test(name.trim());
+  const exist = plants.some((plant) => {
+    plant.nomScientifique === name;
+  });
+  return scientificNameRegex.test(name.trim()) && !exist;
 }
 
 function validateCategory(category) {
@@ -439,3 +445,51 @@ function updateStockKPIs() {
   document.getElementById("total-value").textContent =
     `${totalValue.toFixed(2)} DH`;
 }
+
+async function getCityCoordinates(city) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=fr&format=json`;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Erreur lors de la recherche de la ville.");
+  }
+
+  const data = await response.json();
+
+  if (!data.results || data.results.length === 0) {
+    throw new Error("Ville introuvable.");
+  }
+
+  const cityData = data.results[0];
+
+  return {
+    name: cityData.name,
+    latitude: cityData.latitude,
+    longitude: cityData.longitude,
+    country: cityData.country,
+  };
+}
+
+const cityInput = document.getElementById("city-input");
+const weatherButton = document.getElementById("weather-button");
+const weatherResults = document.getElementById("weather-results");
+
+weatherButton.addEventListener("click", async function () {
+  const city = cityInput.value.trim();
+
+  if (city === "") {
+    weatherResults.textContent = "Veuillez saisir une ville.";
+    return;
+  }
+
+  try {
+    const cityData = await getCityCoordinates(city);
+
+    weatherResults.textContent =
+      `${cityData.name}, ${cityData.country} — ` +
+      `Latitude : ${cityData.latitude}, Longitude : ${cityData.longitude}`;
+  } catch (error) {
+    weatherResults.textContent = error.message;
+  }
+});
