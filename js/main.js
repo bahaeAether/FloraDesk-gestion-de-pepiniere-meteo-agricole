@@ -34,21 +34,13 @@ const WEATHER_CODES = {
 function validateName(name) {
   const nameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,50}$/;
 
-  const exist = plants.some((plant) => {
-    return plant.nom === name;
-  });
-
-  return nameRegex.test(name.trim()) && !exist;
+  return nameRegex.test(name.trim());
 }
 
 function validateScientificName(name) {
   const scientificNameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,80}$/;
 
-  const exist = plants.some((plant) => {
-    return plant.nomScientifique === name;
-  });
-
-  return scientificNameRegex.test(name.trim()) && !exist;
+  return scientificNameRegex.test(name.trim());
 }
 
 function validateCategory(category) {
@@ -86,13 +78,22 @@ function validatePrice(price) {
   return priceRegex.test(price) && Number(price) > 0;
 }
 
-function validateImageUrl(url) {
-  const imageUrlRegex = /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
+async function validateImageUrl(url) {
+  if (url.trim() === "") {
+    return true;
+  }
 
-  return url === "" || imageUrlRegex.test(url);
+  const image = new Image();
+
+  return new Promise((resolve) => {
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+
+    image.src = url;
+  });
 }
 
-function validateForm() {
+async function validateForm() {
   let isValid = true;
 
   const name = document.getElementById("plant-name").value.trim();
@@ -105,21 +106,35 @@ function validateForm() {
   const price = document.getElementById("plant-price").value;
   const image = document.getElementById("plant-image").value.trim();
 
+  const nameExists = plants.some((plant) => {
+    return plant.nom === name;
+  });
+
   if (!validateName(name)) {
     showError(
       "name-error",
-      "Le nom doit contenir entre 2 et 50 caractères valides et être unique.",
+      "Le nom doit contenir entre 2 et 50 caractères valides.",
     );
+    isValid = false;
+  } else if (nameExists) {
+    showError("name-error", "Le nom doit être unique.");
     isValid = false;
   } else {
     showError("name-error", "");
   }
 
+  const scientificNameExists = plants.some((plant) => {
+    return plant.nomScientifique === scientificName;
+  });
+
   if (!validateScientificName(scientificName)) {
     showError(
       "scientific-name-error",
-      "Le nom scientifique est invalide ou existe déjà.",
+      "Le nom scientifique doit contenir entre 2 et 80 caractères valides.",
     );
+    isValid = false;
+  } else if (scientificNameExists) {
+    showError("scientific-name-error", "Le nom scientifique doit être unique.");
     isValid = false;
   } else {
     showError("scientific-name-error", "");
@@ -156,7 +171,9 @@ function validateForm() {
     showError("price-error", "");
   }
 
-  if (!validateImageUrl(image)) {
+  const validImage = await validateImageUrl(image);
+
+  if (!validImage) {
     showError("image-error", "Veuillez saisir une URL d'image valide.");
     isValid = false;
   } else {
@@ -166,7 +183,7 @@ function validateForm() {
   return isValid;
 }
 
-function validateEditForm() {
+async function validateEditForm() {
   let isValid = true;
 
   const name = document.getElementById("edit-plant-name").value.trim();
@@ -178,21 +195,41 @@ function validateEditForm() {
   const quantity = document.getElementById("edit-plant-quantity").value;
   const price = document.getElementById("edit-plant-price").value;
   const image = document.getElementById("edit-plant-image").value.trim();
+  const plantId = document.getElementById("edit-plant-id").value;
+
+  const nameExists = plants.some((plant) => {
+    if (plantId === plant.id) return false;
+    return plant.nom === name;
+  });
 
   if (!validateName(name)) {
     showError(
-      "edit-name-error",
+      "name-error",
       "Le nom doit contenir entre 2 et 50 caractères valides.",
     );
+    isValid = false;
+  } else if (nameExists) {
+    showError("edit-name-error", "Le nom doit être unique.");
     isValid = false;
   } else {
     showError("edit-name-error", "");
   }
 
+  const scientificNameExists = plants.some((plant) => {
+    if (plantId === plant.id) return false;
+    return plant.nomScientifique === scientificName;
+  });
+
   if (!validateScientificName(scientificName)) {
     showError(
+      "scientific-name-error",
+      "Le nom scientifique doit contenir entre 2 et 80 caractères valides.",
+    );
+    isValid = false;
+  } else if (scientificNameExists) {
+    showError(
       "edit-scientific-name-error",
-      "Le nom scientifique est invalide.",
+      "Le nom scientifique doit être unique.",
     );
     isValid = false;
   } else {
@@ -233,7 +270,9 @@ function validateEditForm() {
     showError("edit-price-error", "");
   }
 
-  if (!validateImageUrl(image)) {
+  const validImage = await validateImageUrl(image);
+
+  if (!validImage) {
     showError("edit-image-error", "Veuillez saisir une URL d'image valide.");
     isValid = false;
   } else {
@@ -278,6 +317,20 @@ function displayPlants(plants) {
   plants.forEach((plant) => {
     const card = document.createElement("article");
     card.classList.add("plant-card");
+
+    const image = document.createElement("img");
+
+    image.classList.add("plant-image");
+    image.alt = `Image de ${plant.nom}`;
+
+    if (plant.image) {
+      image.src = plant.image;
+      image.addEventListener("error", () => {
+        image.src = "assets/images/plant-placeholder.png";
+      });
+    } else {
+      image.src = "assets/images/plant-placeholder.png";
+    }
 
     const name = document.createElement("h3");
     name.textContent = plant.nom;
@@ -331,6 +384,7 @@ function displayPlants(plants) {
     });
 
     card.append(
+      image,
       name,
       scientificName,
       category,
@@ -388,7 +442,7 @@ function addPlant() {
 
   plants.push(newPlant);
 
-  displayPlants(plants);
+  applyFilters();
 
   updateTotalReferences();
 
@@ -416,7 +470,7 @@ function updatePlant() {
   plant.prix = Number(document.getElementById("edit-plant-price").value);
   plant.image = document.getElementById("edit-plant-image").value.trim();
 
-  displayPlants(plants);
+  applyFilters();
 
   updateStockKPIs();
 
@@ -429,7 +483,7 @@ function deletePlant(plantId) {
     return plant.id !== plantId;
   });
 
-  displayPlants(plants);
+  applyFilters();
 
   updateTotalReferences();
 
@@ -440,10 +494,12 @@ loadPlants();
 
 const plantForm = document.getElementById("plant-form");
 
-plantForm.addEventListener("submit", function (event) {
+plantForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  if (validateForm()) {
+  const validForm = await validateForm();
+
+  if (validForm) {
     addPlant();
     plantForm.reset();
   }
@@ -458,10 +514,12 @@ cancelEditButton.addEventListener("click", function () {
 
 const editPlantForm = document.getElementById("edit-plant-form");
 
-editPlantForm.addEventListener("submit", function (event) {
+editPlantForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  if (validateEditForm()) {
+  const validEditForm = await validateEditForm();
+
+  if (validEditForm) {
     updatePlant();
   }
 });

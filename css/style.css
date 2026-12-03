@@ -388,6 +388,14 @@ button:hover {
   gap: var(--spacing-md);
 }
 
+.plant-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--border-radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+
 .stock-warning {
   display: inline-block;
   margin-left: var(--spacing-xs);
