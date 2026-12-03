@@ -282,6 +282,21 @@ button:hover {
   font-size: 0.95rem;
 }
 
+.retry-button {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.retry-button:hover {
+  background-color: var(--color-primary-dark);
+}
+
 /* ==============================
    ADD/EDIT PLANT FORM
 ============================== */

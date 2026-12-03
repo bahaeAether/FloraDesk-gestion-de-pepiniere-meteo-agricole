@@ -516,13 +516,17 @@ const cityInput = document.getElementById("city-input");
 const weatherButton = document.getElementById("weather-button");
 const weatherResults = document.getElementById("weather-results");
 
-weatherButton.addEventListener("click", async function () {
+weatherButton.addEventListener("click", displayWeather);
+
+async function displayWeather() {
   const city = cityInput.value.trim();
 
   if (city === "") {
     weatherResults.textContent = "Veuillez saisir une ville.";
     return;
   }
+
+  weatherResults.textContent = "Chargement des données météo...";
 
   try {
     const cityData = await getCityCoordinates(city);
@@ -538,7 +542,7 @@ weatherButton.addEventListener("click", async function () {
 
     weatherResults.innerHTML = `
             <h3>
-                ${weatherInfo.icon} ${cityData.name}, ${cityData.country}
+                ${weatherInfo.icon} ${cityData.name}${cityData.country ? ", " + cityData.country : ""}
             </h3>
             <p class="weather-condition">${weatherInfo.label}</p>
 
@@ -565,9 +569,33 @@ weatherButton.addEventListener("click", async function () {
             </div>
         `;
   } catch (error) {
-    weatherResults.textContent = error.message;
+    let errorMessage = "";
+
+    if (error.message === "Ville introuvable.") {
+      errorMessage = "Ville introuvable. Vérifiez le nom et réessayez.";
+    } else if (error instanceof TypeError) {
+      errorMessage =
+        "Problème de connexion. Vérifiez votre connexion internet.";
+    } else {
+      errorMessage =
+        "Impossible de récupérer les données météo. Réessayez plus tard.";
+    }
+
+    weatherResults.textContent = "";
+
+    const errorText = document.createElement("p");
+    errorText.textContent = errorMessage;
+
+    const retryButton = document.createElement("button");
+    retryButton.textContent = "Réessayer";
+    retryButton.type = "button";
+    retryButton.classList.add("retry-button");
+
+    retryButton.addEventListener("click", displayWeather);
+
+    weatherResults.append(errorText, retryButton);
   }
-});
+}
 
 async function getWeatherData(latitude, longitude) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,precipitation,wind_speed_10m,weather_code`;
