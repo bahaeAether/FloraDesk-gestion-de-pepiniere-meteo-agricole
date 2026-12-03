@@ -314,6 +314,27 @@ async function loadPlants() {
 function displayPlants(plants) {
   plantGrid.innerHTML = "";
 
+  if (plants.length === 0) {
+    const emptyMessage = document.createElement("div");
+
+    emptyMessage.classList.add("empty-state");
+
+    const emoji = document.createElement("span");
+    emoji.textContent = "🌱";
+
+    const title = document.createElement("h3");
+    title.textContent = "Votre inventaire est vide";
+
+    const description = document.createElement("p");
+    description.textContent =
+      "Aucune plante n'est disponible pour le moment. Ajoutez votre première plante pour commencer.";
+
+    emptyMessage.append(emoji, title, description);
+    plantGrid.appendChild(emptyMessage);
+
+    return;
+  }
+
   plants.forEach((plant) => {
     const card = document.createElement("article");
     card.classList.add("plant-card");

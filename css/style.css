@@ -420,6 +420,28 @@ button:hover {
   background-color: #a9473c;
 }
 
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--spacing-xl);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.empty-state h3 {
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.empty-state p {
+  color: var(--color-muted);
+}
+
+.empty-state span {
+    font-size: 2rem;
+}
+
 /* ==============================
    FOOTER
 ============================== */
