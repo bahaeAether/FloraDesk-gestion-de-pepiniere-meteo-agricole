@@ -2,17 +2,21 @@ let plants = [];
 
 function validateName(name) {
   const nameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,50}$/;
+
   const exist = plants.some((plant) => {
-    plant.nom === name;
+    return plant.nom === name;
   });
+
   return nameRegex.test(name.trim()) && !exist;
 }
 
 function validateScientificName(name) {
   const scientificNameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,80}$/;
+
   const exist = plants.some((plant) => {
-    plant.nomScientifique === name;
+    return plant.nomScientifique === name;
   });
+
   return scientificNameRegex.test(name.trim()) && !exist;
 }
 
@@ -41,16 +45,19 @@ function validateExposure(exposure) {
 
 function validateQuantity(quantity) {
   const quantityRegex = /^\d+$/;
+
   return quantityRegex.test(quantity) && Number(quantity) >= 0;
 }
 
 function validatePrice(price) {
   const priceRegex = /^\d+(\.\d{1,2})?$/;
+
   return priceRegex.test(price) && Number(price) > 0;
 }
 
 function validateImageUrl(url) {
   const imageUrlRegex = /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
+
   return url === "" || imageUrlRegex.test(url);
 }
 
@@ -70,7 +77,7 @@ function validateForm() {
   if (!validateName(name)) {
     showError(
       "name-error",
-      "Le nom doit contenir entre 2 et 50 caractères valides.",
+      "Le nom doit contenir entre 2 et 50 caractères valides et être unique.",
     );
     isValid = false;
   } else {
@@ -78,7 +85,10 @@ function validateForm() {
   }
 
   if (!validateScientificName(scientificName)) {
-    showError("scientific-name-error", "Le nom scientifique est invalide.");
+    showError(
+      "scientific-name-error",
+      "Le nom scientifique est invalide ou existe déjà.",
+    );
     isValid = false;
   } else {
     showError("scientific-name-error", "");
@@ -486,10 +496,29 @@ weatherButton.addEventListener("click", async function () {
   try {
     const cityData = await getCityCoordinates(city);
 
-    weatherResults.textContent =
-      `${cityData.name}, ${cityData.country} — ` +
-      `Latitude : ${cityData.latitude}, Longitude : ${cityData.longitude}`;
+    const weather = await getWeatherData(cityData.latitude, cityData.longitude);
+
+    weatherResults.innerHTML = `
+            <h3>${cityData.name}, ${cityData.country}</h3>
+            <p>Température : ${weather.temperature_2m} °C</p>
+            <p>Précipitations : ${weather.precipitation} mm</p>
+            <p>Vent : ${weather.wind_speed_10m} km/h</p>
+        `;
   } catch (error) {
     weatherResults.textContent = error.message;
   }
 });
+
+async function getWeatherData(latitude, longitude) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,precipitation,wind_speed_10m`;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Erreur lors de la récupération des données météo.");
+  }
+
+  const data = await response.json();
+
+  return data.current;
+}
