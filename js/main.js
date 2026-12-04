@@ -42,73 +42,81 @@ const sortSelect = document.getElementById("sort-select");
 const plantGrid = document.getElementById("plant-grid");
 const pagination = document.getElementById("pagination");
 
-openAddDialogButton.addEventListener("click", function () {
-  addPlantDialog.showModal();
-});
+function setupEventListeners() {
+  openAddDialogButton.addEventListener("click", function () {
+    addPlantDialog.showModal();
+  });
 
-closeAddDialogButton.addEventListener("click", function () {
-  addPlantDialog.close();
-});
-
-cancelAddButton.addEventListener("click", function () {
-  addPlantDialog.close();
-});
-
-plantForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  const validForm = await validateForm(plants);
-
-  if (validForm) {
-    addPlant(savePlants, applyFilters, updateTotalReferences, updateStockKPIs);
-    plantForm.reset();
+  closeAddDialogButton.addEventListener("click", function () {
     addPlantDialog.close();
-  }
-});
+  });
 
-cancelEditButton.addEventListener("click", function () {
-  document.getElementById("edit-plant").hidden = true;
-  document.getElementById("edit-plant-form").reset();
-});
+  cancelAddButton.addEventListener("click", function () {
+    addPlantDialog.close();
+  });
 
-editPlantForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
+  plantForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-  const validEditForm = await validateEditForm(plants);
+    const validForm = await validateForm(plants);
 
-  if (validEditForm) {
-    updatePlant(savePlants, applyFilters, updateStockKPIs);
-  }
-});
+    if (validForm) {
+      addPlant(
+        savePlants,
+        applyFilters,
+        updateTotalReferences,
+        updateStockKPIs,
+      );
 
-cityInput.addEventListener("input", function () {
-  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-});
+      plantForm.reset();
+      addPlantDialog.close();
+    }
+  });
 
-searchInput.addEventListener("input", function () {
-  resetCurrentPage();
-  applyFilters();
-  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-});
+  cancelEditButton.addEventListener("click", function () {
+    document.getElementById("edit-plant").hidden = true;
+    editPlantForm.reset();
+  });
 
-categoryFilter.addEventListener("change", function () {
-  resetCurrentPage();
-  applyFilters();
-  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-});
+  editPlantForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-sortSelect.addEventListener("change", function () {
-  resetCurrentPage();
-  applyFilters();
-  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-});
+    const validEditForm = await validateEditForm(plants);
 
-weatherButton.addEventListener("click", function () {
-  displayWeather(cityInput, weatherResults);
-});
+    if (validEditForm) {
+      updatePlant(savePlants, applyFilters, updateStockKPIs);
+    }
+  });
 
-restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-loadPlants(plantGrid, applyFilters, updateTotalReferences, updateStockKPIs);
+  cityInput.addEventListener("input", function () {
+    saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+  });
+
+  searchInput.addEventListener("input", function () {
+    resetCurrentPage();
+    applyFilters();
+
+    saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+  });
+
+  categoryFilter.addEventListener("change", function () {
+    resetCurrentPage();
+    applyFilters();
+
+    saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+  });
+
+  sortSelect.addEventListener("change", function () {
+    resetCurrentPage();
+    applyFilters();
+
+    saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+  });
+
+  weatherButton.addEventListener("click", function () {
+    displayWeather(cityInput, weatherResults);
+  });
+}
 
 function applyFilters() {
   applyInventoryFilters(
@@ -118,6 +126,7 @@ function applyFilters() {
     sortSelect,
     plantGrid,
     pagination,
+
     function (plantsToDisplay) {
       displayPlants(
         plantsToDisplay,
@@ -131,3 +140,12 @@ function applyFilters() {
     },
   );
 }
+
+function initializeApp() {
+  restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+
+  loadPlants(plantGrid, applyFilters, updateTotalReferences, updateStockKPIs);
+}
+
+setupEventListeners();
+initializeApp();
