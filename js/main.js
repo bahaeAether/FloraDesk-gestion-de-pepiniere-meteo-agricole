@@ -762,6 +762,28 @@ function applyFilters() {
     return matchesSearch && matchesCategory;
   });
 
+  if (filteredPlants.length === 0 && plants.length > 0) {
+    plantGrid.innerHTML = "";
+
+    const noResults = document.createElement("div");
+    noResults.classList.add("empty-state");
+
+    const emoji = document.createElement("span");
+    emoji.textContent = "🔍";
+
+    const title = document.createElement("h3");
+    title.textContent = "Aucun résultat trouvé";
+
+    const description = document.createElement("p");
+    description.textContent =
+      "Aucune plante ne correspond à votre recherche. Essayez de modifier vos critères.";
+
+    noResults.append(emoji, title, description);
+    plantGrid.appendChild(noResults);
+
+    return;
+  }
+
   const sortedPlants = sortPlants(filteredPlants);
   displayPlants(sortedPlants);
 }
