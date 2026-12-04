@@ -32,6 +32,15 @@ const WEATHER_CODES = {
 };
 
 const pagination = document.getElementById("pagination");
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-select");
+const cityInput = document.getElementById("city-input");
+const plantForm = document.getElementById("plant-form");
+const addPlantDialog = document.getElementById("add-plant-dialog");
+const openAddDialogButton = document.getElementById("open-add-dialog");
+const closeAddDialogButton = document.getElementById("close-add-dialog");
+const cancelAddButton = document.getElementById("cancel-add");
 
 const itemsPerPage = 9;
 let currentPage = 1;
@@ -295,18 +304,25 @@ const plantGrid = document.getElementById("plant-grid");
 
 async function loadPlants() {
   try {
-    const response = await fetch("data/plants.json");
+    const savedPlants = localStorage.getItem("plants");
 
-    if (!response.ok) {
-      throw new Error("Impossible de charger les plantes.");
+    if (savedPlants !== null) {
+      plants = JSON.parse(savedPlants);
+    } else {
+      const response = await fetch("data/plants.json");
+
+      if (!response.ok) {
+        throw new Error("Impossible de charger les plantes.");
+      }
+
+      plants = await response.json();
+
+      localStorage.setItem("plants", JSON.stringify(plants));
     }
-
-    plants = await response.json();
 
     applyFilters();
 
     updateTotalReferences();
-
     updateStockKPIs();
   } catch (error) {
     console.error("Erreur :", error);
@@ -468,6 +484,8 @@ function addPlant() {
 
   plants.push(newPlant);
 
+  savePlants();
+
   applyFilters();
 
   updateTotalReferences();
@@ -496,6 +514,8 @@ function updatePlant() {
   plant.prix = Number(document.getElementById("edit-plant-price").value);
   plant.image = document.getElementById("edit-plant-image").value.trim();
 
+  savePlants();
+
   applyFilters();
 
   updateStockKPIs();
@@ -509,6 +529,8 @@ function deletePlant(plantId) {
     return plant.id !== plantId;
   });
 
+  savePlants();
+
   applyFilters();
 
   updateTotalReferences();
@@ -516,13 +538,8 @@ function deletePlant(plantId) {
   updateStockKPIs();
 }
 
+restoreControlValues();
 loadPlants();
-
-const plantForm = document.getElementById("plant-form");
-const addPlantDialog = document.getElementById("add-plant-dialog");
-const openAddDialogButton = document.getElementById("open-add-dialog");
-const closeAddDialogButton = document.getElementById("close-add-dialog");
-const cancelAddButton = document.getElementById("cancel-add");
 
 openAddDialogButton.addEventListener("click", function () {
   addPlantDialog.showModal();
@@ -613,9 +630,10 @@ async function getCityCoordinates(city) {
   };
 }
 
-const cityInput = document.getElementById("city-input");
 const weatherButton = document.getElementById("weather-button");
 const weatherResults = document.getElementById("weather-results");
+
+cityInput.addEventListener("input", saveControlValues);
 
 weatherButton.addEventListener("click", displayWeather);
 
@@ -765,10 +783,6 @@ function getWateringAdvice(weatherCode) {
   }
 }
 
-const searchInput = document.getElementById("search-input");
-const categoryFilter = document.getElementById("category-filter");
-const sortSelect = document.getElementById("sort-select");
-
 function applyFilters() {
   const searchTerm = searchInput.value.trim().toLowerCase();
   const selectedCategory = categoryFilter.value;
@@ -914,14 +928,41 @@ function sortPlants(plantsToSort) {
 searchInput.addEventListener("input", function () {
   currentPage = 1;
   applyFilters();
+  saveControlValues();
 });
 
 categoryFilter.addEventListener("change", function () {
   currentPage = 1;
   applyFilters();
+  saveControlValues();
 });
 
 sortSelect.addEventListener("change", function () {
   currentPage = 1;
   applyFilters();
+  saveControlValues();
 });
+
+function savePlants() {
+  localStorage.setItem("plants", JSON.stringify(plants));
+}
+
+function saveControlValues() {
+  sessionStorage.setItem("cityInput", cityInput.value);
+  sessionStorage.setItem("searchInput", searchInput.value);
+  sessionStorage.setItem("categoryFilter", categoryFilter.value);
+  sessionStorage.setItem("sortSelect", sortSelect.value);
+}
+
+function restoreControlValues() {
+  const cityInputSessionStorage = sessionStorage.getItem("cityInput");
+  const searchInputSessionStorage = sessionStorage.getItem("searchInput");
+  const categoryFilterSessionStorage = sessionStorage.getItem("categoryFilter");
+  const sortSelectSessionStorage = sessionStorage.getItem("sortSelect");
+
+  if (cityInputSessionStorage !== null) cityInput.value = cityInputSessionStorage;
+  if (searchInputSessionStorage !== null) searchInput.value = searchInputSessionStorage;
+  if (categoryFilterSessionStorage !== null)
+    categoryFilter.value = categoryFilterSessionStorage;
+  if (sortSelectSessionStorage !== null) sortSelect.value = sortSelectSessionStorage;
+}
