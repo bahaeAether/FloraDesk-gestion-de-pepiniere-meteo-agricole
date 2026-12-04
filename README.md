@@ -110,7 +110,7 @@ FloraDesk/
 ### 1. Cloner le dépôt
 
 ```bash
-git clone <URL_DU_DEPOT>
+git clone https://github.com/bahaeAether/FloraDesk-gestion-de-pepiniere-meteo-agricole
 ```
 
 ### 2. Accéder au dossier du projet
@@ -180,12 +180,10 @@ L'interface est conçue pour s'adapter à différentes tailles d'écran :
 
 La mise en page et les composants s'adaptent à la largeur disponible afin de garantir une utilisation confortable.
 
-## 👨‍💻 Auteur
+## Board Jira
 
-**Bahae**
+[FloraDesk | Jira](https://bahaeddinesteam.atlassian.net/jira/software/projects/FLORA/list?jql=project+%3D+%22FLORA%22+AND+type+%3D+%2710063%27+AND+statusCategory+%3D+Done&atlOrigin=eyJpIjoiNzhkZTczNzYwMTY5NGNlYzkxOGI1YTViMjhmOTNkN2UiLCJwIjoiaiJ9)
 
-Projet réalisé dans le cadre d'un travail pratique de développement web.
+## Site en ligne
 
-## 📄 Licence
-
-Ce projet est développé à des fins pédagogiques.
+[FloraDesk](https://bahaeaether.github.io/FloraDesk-gestion-de-pepiniere-meteo-agricole/)
