@@ -7,10 +7,13 @@ import { applyInventoryFilters, resetCurrentPage } from "./inventory.js";
 import {
   plants,
   loadPlants,
+  displayPlants,
+  openEditForm,
+  addPlant,
+  updatePlant,
+  deletePlant,
   updateTotalReferences,
   updateStockKPIs,
-  deletePlant,
-  displayPlants,
 } from "./plants.js";
 
 import {
@@ -57,7 +60,7 @@ plantForm.addEventListener("submit", async function (event) {
   const validForm = await validateForm(plants);
 
   if (validForm) {
-    addPlant();
+    addPlant(savePlants, applyFilters, updateTotalReferences, updateStockKPIs);
     plantForm.reset();
     addPlantDialog.close();
   }
@@ -74,7 +77,7 @@ editPlantForm.addEventListener("submit", async function (event) {
   const validEditForm = await validateEditForm(plants);
 
   if (validEditForm) {
-    updatePlant();
+    updatePlant(savePlants, applyFilters, updateStockKPIs);
   }
 });
 
@@ -106,89 +109,6 @@ weatherButton.addEventListener("click", function () {
 
 restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
 loadPlants(plantGrid, applyFilters, updateTotalReferences, updateStockKPIs);
-
-function openEditForm(plantId) {
-  const plant = plants.find(function (item) {
-    return item.id === plantId;
-  });
-
-  if (!plant) {
-    return;
-  }
-
-  document.getElementById("edit-plant-id").value = plant.id;
-  document.getElementById("edit-plant-name").value = plant.nom;
-  document.getElementById("edit-plant-scientific-name").value =
-    plant.nomScientifique;
-  document.getElementById("edit-plant-category").value = plant.categorie;
-  document.getElementById("edit-plant-exposure").value = plant.exposition;
-  document.getElementById("edit-plant-quantity").value = plant.quantite;
-  document.getElementById("edit-plant-price").value = plant.prix;
-  document.getElementById("edit-plant-image").value = plant.image;
-
-  const plantElement = document.getElementById("edit-plant");
-
-  plantElement.hidden = false;
-  plantElement.scrollIntoView({
-    behavior: "smooth",
-  });
-}
-
-function addPlant() {
-  const newPlant = {
-    id: crypto.randomUUID(),
-    nom: document.getElementById("plant-name").value.trim(),
-    nomScientifique: document
-      .getElementById("plant-scientific-name")
-      .value.trim(),
-    categorie: document.getElementById("plant-category").value,
-    exposition: document.getElementById("plant-exposure").value,
-    quantite: Number(document.getElementById("plant-quantity").value),
-    prix: Number(document.getElementById("plant-price").value),
-    image: document.getElementById("plant-image").value.trim(),
-  };
-
-  plants.push(newPlant);
-
-  savePlants(plants);
-
-  applyFilters();
-
-  updateTotalReferences();
-
-  updateStockKPIs();
-}
-
-function updatePlant() {
-  const plantId = document.getElementById("edit-plant-id").value;
-
-  const plant = plants.find(function (item) {
-    return item.id === plantId;
-  });
-
-  if (!plant) {
-    return;
-  }
-
-  plant.nom = document.getElementById("edit-plant-name").value.trim();
-  plant.nomScientifique = document
-    .getElementById("edit-plant-scientific-name")
-    .value.trim();
-  plant.categorie = document.getElementById("edit-plant-category").value;
-  plant.exposition = document.getElementById("edit-plant-exposure").value;
-  plant.quantite = Number(document.getElementById("edit-plant-quantity").value);
-  plant.prix = Number(document.getElementById("edit-plant-price").value);
-  plant.image = document.getElementById("edit-plant-image").value.trim();
-
-  savePlants(plants);
-
-  applyFilters();
-
-  updateStockKPIs();
-
-  document.getElementById("edit-plant").hidden = true;
-  document.getElementById("edit-plant-form").reset();
-}
 
 function applyFilters() {
   applyInventoryFilters(
