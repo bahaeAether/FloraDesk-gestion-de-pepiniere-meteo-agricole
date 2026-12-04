@@ -31,6 +31,11 @@ const WEATHER_CODES = {
   99: { label: "Orage avec forte grêle", icon: "⛈️" },
 };
 
+const pagination = document.getElementById("pagination");
+
+const itemsPerPage = 9;
+let currentPage = 1;
+
 function validateName(name) {
   const nameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,50}$/;
 
@@ -298,7 +303,7 @@ async function loadPlants() {
 
     plants = await response.json();
 
-    displayPlants(plants);
+    applyFilters();
 
     updateTotalReferences();
 
@@ -781,6 +786,7 @@ function applyFilters() {
 
   if (filteredPlants.length === 0 && plants.length > 0) {
     plantGrid.innerHTML = "";
+    pagination.innerHTML = "";
 
     const noResults = document.createElement("div");
     noResults.classList.add("empty-state");
@@ -802,7 +808,69 @@ function applyFilters() {
   }
 
   const sortedPlants = sortPlants(filteredPlants);
-  displayPlants(sortedPlants);
+
+  const totalPages = Math.ceil(sortedPlants.length / itemsPerPage);
+
+  if (currentPage > totalPages) {
+    currentPage = Math.max(1, totalPages);
+  }
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedPlants = sortedPlants.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
+
+  displayPlants(paginatedPlants);
+  displayPagination(totalPages);
+}
+
+function displayPagination(totalPages) {
+  pagination.innerHTML = "";
+
+  if (totalPages <= 1) {
+    return;
+  }
+
+  const previousButton = document.createElement("button");
+  previousButton.textContent = "Précédent";
+  previousButton.disabled = currentPage === 1;
+
+  previousButton.addEventListener("click", function () {
+    currentPage--;
+    applyFilters();
+  });
+
+  pagination.appendChild(previousButton);
+
+  // Page number buttons
+  for (let page = 1; page <= totalPages; page++) {
+    const pageButton = document.createElement("button");
+    pageButton.textContent = page;
+
+    if (page === currentPage) {
+      pageButton.classList.add("active");
+      pageButton.setAttribute("aria-current", "page");
+    }
+
+    pageButton.addEventListener("click", function () {
+      currentPage = page;
+      applyFilters();
+    });
+
+    pagination.appendChild(pageButton);
+  }
+
+  const nextButton = document.createElement("button");
+  nextButton.textContent = "Suivant";
+  nextButton.disabled = currentPage === totalPages;
+
+  nextButton.addEventListener("click", function () {
+    currentPage++;
+    applyFilters();
+  });
+
+  pagination.appendChild(nextButton);
 }
 
 function sortPlants(plantsToSort) {
@@ -843,8 +911,17 @@ function sortPlants(plantsToSort) {
   return sortedPlants;
 }
 
-searchInput.addEventListener("input", applyFilters);
+searchInput.addEventListener("input", function () {
+  currentPage = 1;
+  applyFilters();
+});
 
-categoryFilter.addEventListener("change", applyFilters);
+categoryFilter.addEventListener("change", function () {
+  currentPage = 1;
+  applyFilters();
+});
 
-sortSelect.addEventListener("change", applyFilters);
+sortSelect.addEventListener("change", function () {
+  currentPage = 1;
+  applyFilters();
+});
