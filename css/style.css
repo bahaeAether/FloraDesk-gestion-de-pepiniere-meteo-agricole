@@ -298,10 +298,63 @@ button:hover {
 }
 
 /* ==============================
+   ADD PLANT DIALOG
+============================== */
+
+.add-plant {
+  width: 90%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  overscroll-behavior: contain;
+}
+
+.add-plant::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.dialog-header h2 {
+  margin: 0;
+}
+
+.close-dialog {
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  font-size: 1.8rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.close-dialog:hover {
+  color: var(--color-danger);
+}
+
+.add-plant .form-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+/* ==============================
    ADD/EDIT PLANT FORM
 ============================== */
 
-.add-plant .edit-plant {
+.add-plant,
+.edit-plant {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-lg);
@@ -359,6 +412,18 @@ button:hover {
 /* ==============================
    INVENTORY
 ============================== */
+
+.inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.inventory-header h2 {
+  margin-bottom: 0;
+}
 
 .inventory-controls {
   display: flex;
@@ -439,7 +504,7 @@ button:hover {
 }
 
 .empty-state span {
-    font-size: 2rem;
+  font-size: 2rem;
 }
 
 /* ==============================
@@ -536,6 +601,11 @@ button:hover {
   .weather-search input,
   .weather-search button {
     width: 100%;
+  }
+
+  .inventory-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .inventory-controls {

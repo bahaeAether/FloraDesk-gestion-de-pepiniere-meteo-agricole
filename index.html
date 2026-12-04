@@ -73,9 +73,20 @@
         </div>
       </section>
 
-      <!-- Add Form -->
-      <section id="add-plant" class="add-plant">
-        <h2>Ajouter une plante</h2>
+      <!-- Add Plant Dialog -->
+      <dialog id="add-plant-dialog" class="add-plant">
+        <div class="dialog-header">
+          <h2>Ajouter une plante</h2>
+
+          <button
+            type="button"
+            id="close-add-dialog"
+            class="close-dialog"
+            aria-label="Fermer"
+          >
+            &times;
+          </button>
+        </div>
 
         <form id="plant-form">
           <div class="form-group">
@@ -137,9 +148,12 @@
             <small class="error-message" id="image-error"></small>
           </div>
 
-          <button type="submit">Ajouter la plante</button>
+          <div class="form-actions">
+            <button type="submit">Ajouter la plante</button>
+            <button type="button" id="cancel-add">Annuler</button>
+          </div>
         </form>
-      </section>
+      </dialog>
 
       <!-- Edit Form -->
       <section id="edit-plant" class="edit-plant" hidden>
@@ -215,7 +229,11 @@
 
       <!-- Inventory -->
       <section id="inventory" class="inventory">
-        <h2>Inventaire des plantes</h2>
+        <div class="inventory-header">
+          <h2>Inventaire des plantes</h2>
+
+          <button type="button" id="open-add-dialog">+ Ajouter une plante</button>
+        </div>
 
         <div class="inventory-controls">
           <label for="search-input">Rechercher une plante</label>
@@ -237,7 +255,7 @@
 
           <label for="sort-select">Trier par</label>
           <select id="sort-select">
-            <option value=""> —— </option>
+            <option value="">——</option>
             <option value="name-asc">Nom A-Z</option>
             <option value="name-desc">Nom Z-A</option>
             <option value="price-asc">Prix croissant</option>

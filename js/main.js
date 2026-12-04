@@ -514,6 +514,22 @@ function deletePlant(plantId) {
 loadPlants();
 
 const plantForm = document.getElementById("plant-form");
+const addPlantDialog = document.getElementById("add-plant-dialog");
+const openAddDialogButton = document.getElementById("open-add-dialog");
+const closeAddDialogButton = document.getElementById("close-add-dialog");
+const cancelAddButton = document.getElementById("cancel-add");
+
+openAddDialogButton.addEventListener("click", function () {
+  addPlantDialog.showModal();
+});
+
+closeAddDialogButton.addEventListener("click", function () {
+  addPlantDialog.close();
+});
+
+cancelAddButton.addEventListener("click", function () {
+  addPlantDialog.close();
+});
 
 plantForm.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -523,6 +539,7 @@ plantForm.addEventListener("submit", async function (event) {
   if (validForm) {
     addPlant();
     plantForm.reset();
+    addPlantDialog.close();
   }
 });
 
