@@ -5,12 +5,18 @@ import { validateForm, validateEditForm } from "./validation.js";
 import { applyInventoryFilters, resetCurrentPage } from "./inventory.js";
 
 import {
+  plants,
+  loadPlants,
+  updateTotalReferences,
+  updateStockKPIs,
+  deletePlant,
+} from "./plants.js";
+
+import {
   savePlants,
   saveControlValues,
   restoreControlValues,
 } from "./storage.js";
-
-let plants = [];
 
 const cityInput = document.getElementById("city-input");
 const weatherButton = document.getElementById("weather-button");
@@ -98,41 +104,7 @@ weatherButton.addEventListener("click", function () {
 });
 
 restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
-loadPlants();
-
-function showError(elementId, message) {
-  document.getElementById(elementId).textContent = message;
-}
-
-async function loadPlants() {
-  try {
-    const savedPlants = localStorage.getItem("plants");
-
-    if (savedPlants !== null) {
-      plants = JSON.parse(savedPlants);
-    } else {
-      const response = await fetch("data/plants.json");
-
-      if (!response.ok) {
-        throw new Error("Impossible de charger les plantes.");
-      }
-
-      plants = await response.json();
-
-      localStorage.setItem("plants", JSON.stringify(plants));
-    }
-
-    applyFilters();
-
-    updateTotalReferences();
-    updateStockKPIs();
-  } catch (error) {
-    console.error("Erreur :", error);
-
-    plantGrid.textContent =
-      "Une erreur est survenue lors du chargement des plantes.";
-  }
-}
+loadPlants(plantGrid, applyFilters, updateTotalReferences, updateStockKPIs);
 
 function displayPlants(plants) {
   plantGrid.innerHTML = "";
@@ -223,7 +195,12 @@ function displayPlants(plants) {
       );
 
       if (confirmed) {
-        deletePlant(plant.id);
+        deletePlant(
+          plant.id,
+          applyFilters,
+          updateTotalReferences,
+          updateStockKPIs,
+        );
       }
     });
 
@@ -324,41 +301,6 @@ function updatePlant() {
 
   document.getElementById("edit-plant").hidden = true;
   document.getElementById("edit-plant-form").reset();
-}
-
-function deletePlant(plantId) {
-  plants = plants.filter(function (plant) {
-    return plant.id !== plantId;
-  });
-
-  savePlants(plants);
-
-  applyFilters();
-
-  updateTotalReferences();
-
-  updateStockKPIs();
-}
-
-function updateTotalReferences() {
-  const totalReferences = document.getElementById("total-references");
-
-  totalReferences.textContent = plants.length;
-}
-
-function updateStockKPIs() {
-  const totalQuantity = plants.reduce(function (total, plant) {
-    return total + plant.quantite;
-  }, 0);
-
-  const totalValue = plants.reduce(function (total, plant) {
-    return total + plant.quantite * plant.prix;
-  }, 0);
-
-  document.getElementById("total-quantity").textContent = totalQuantity;
-
-  document.getElementById("total-value").textContent =
-    `${totalValue.toFixed(2)} DH`;
 }
 
 function applyFilters() {
