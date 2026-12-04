@@ -1,4 +1,15 @@
+import { validateForm, validateEditForm } from "./validation.js";
+
+import {
+  savePlants,
+  saveControlValues,
+  restoreControlValues,
+} from "./storage.js";
+
 let plants = [];
+
+const itemsPerPage = 12;
+let currentPage = 1;
 
 const WEATHER_CODES = {
   0: { label: "Ciel dégagé", icon: "☀️" },
@@ -31,276 +42,95 @@ const WEATHER_CODES = {
   99: { label: "Orage avec forte grêle", icon: "⛈️" },
 };
 
-const pagination = document.getElementById("pagination");
-const searchInput = document.getElementById("search-input");
-const categoryFilter = document.getElementById("category-filter");
-const sortSelect = document.getElementById("sort-select");
 const cityInput = document.getElementById("city-input");
-const plantForm = document.getElementById("plant-form");
+const weatherButton = document.getElementById("weather-button");
+const weatherResults = document.getElementById("weather-results");
+
 const addPlantDialog = document.getElementById("add-plant-dialog");
+const plantForm = document.getElementById("plant-form");
 const openAddDialogButton = document.getElementById("open-add-dialog");
 const closeAddDialogButton = document.getElementById("close-add-dialog");
 const cancelAddButton = document.getElementById("cancel-add");
 
-const itemsPerPage = 9;
-let currentPage = 1;
+const editPlantForm = document.getElementById("edit-plant-form");
+const cancelEditButton = document.getElementById("cancel-edit");
 
-function validateName(name) {
-  const nameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,50}$/;
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-select");
 
-  return nameRegex.test(name.trim());
-}
+const plantGrid = document.getElementById("plant-grid");
+const pagination = document.getElementById("pagination");
 
-function validateScientificName(name) {
-  const scientificNameRegex = /^[A-Za-zÀ-ÿ\s'-]{2,80}$/;
+openAddDialogButton.addEventListener("click", function () {
+  addPlantDialog.showModal();
+});
 
-  return scientificNameRegex.test(name.trim());
-}
+closeAddDialogButton.addEventListener("click", function () {
+  addPlantDialog.close();
+});
 
-function validateCategory(category) {
-  const categories = [
-    "Intérieur",
-    "Aromatique",
-    "Arbre fruitier",
-    "Succulente",
-  ];
+cancelAddButton.addEventListener("click", function () {
+  addPlantDialog.close();
+});
 
-  return categories.includes(category);
-}
+plantForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-function validateExposure(exposure) {
-  const exposures = [
-    "Plein soleil",
-    "Lumière directe",
-    "Lumière indirecte",
-    "Mi-ombre",
-    "Ombre",
-  ];
+  const validForm = await validateForm(plants);
 
-  return exposures.includes(exposure);
-}
-
-function validateQuantity(quantity) {
-  const quantityRegex = /^\d+$/;
-
-  return quantityRegex.test(quantity) && Number(quantity) >= 0;
-}
-
-function validatePrice(price) {
-  const priceRegex = /^\d+(\.\d{1,2})?$/;
-
-  return priceRegex.test(price) && Number(price) > 0;
-}
-
-async function validateImageUrl(url) {
-  if (url.trim() === "") {
-    return true;
+  if (validForm) {
+    addPlant();
+    plantForm.reset();
+    addPlantDialog.close();
   }
+});
 
-  const image = new Image();
+cancelEditButton.addEventListener("click", function () {
+  document.getElementById("edit-plant").hidden = true;
+  document.getElementById("edit-plant-form").reset();
+});
 
-  return new Promise((resolve) => {
-    image.onload = () => resolve(true);
-    image.onerror = () => resolve(false);
+editPlantForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-    image.src = url;
-  });
-}
+  const validEditForm = await validateEditForm(plants);
 
-async function validateForm() {
-  let isValid = true;
-
-  const name = document.getElementById("plant-name").value.trim();
-  const scientificName = document
-    .getElementById("plant-scientific-name")
-    .value.trim();
-  const category = document.getElementById("plant-category").value;
-  const exposure = document.getElementById("plant-exposure").value;
-  const quantity = document.getElementById("plant-quantity").value;
-  const price = document.getElementById("plant-price").value;
-  const image = document.getElementById("plant-image").value.trim();
-
-  const nameExists = plants.some((plant) => {
-    return plant.nom === name;
-  });
-
-  if (!validateName(name)) {
-    showError(
-      "name-error",
-      "Le nom doit contenir entre 2 et 50 caractères valides.",
-    );
-    isValid = false;
-  } else if (nameExists) {
-    showError("name-error", "Le nom doit être unique.");
-    isValid = false;
-  } else {
-    showError("name-error", "");
+  if (validEditForm) {
+    updatePlant();
   }
+});
 
-  const scientificNameExists = plants.some((plant) => {
-    return plant.nomScientifique === scientificName;
-  });
+cityInput.addEventListener("input", function () {
+  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+});
 
-  if (!validateScientificName(scientificName)) {
-    showError(
-      "scientific-name-error",
-      "Le nom scientifique doit contenir entre 2 et 80 caractères valides.",
-    );
-    isValid = false;
-  } else if (scientificNameExists) {
-    showError("scientific-name-error", "Le nom scientifique doit être unique.");
-    isValid = false;
-  } else {
-    showError("scientific-name-error", "");
-  }
+searchInput.addEventListener("input", function () {
+  currentPage = 1;
+  applyFilters();
+  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+});
 
-  if (!validateCategory(category)) {
-    showError("category-error", "Veuillez choisir une catégorie.");
-    isValid = false;
-  } else {
-    showError("category-error", "");
-  }
+categoryFilter.addEventListener("change", function () {
+  currentPage = 1;
+  applyFilters();
+  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+});
 
-  if (!validateExposure(exposure)) {
-    showError("exposure-error", "Veuillez choisir une exposition.");
-    isValid = false;
-  } else {
-    showError("exposure-error", "");
-  }
+sortSelect.addEventListener("change", function () {
+  currentPage = 1;
+  applyFilters();
+  saveControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+});
 
-  if (!validateQuantity(quantity)) {
-    showError(
-      "quantity-error",
-      "La quantité doit être un entier positif ou nul.",
-    );
-    isValid = false;
-  } else {
-    showError("quantity-error", "");
-  }
+weatherButton.addEventListener("click", displayWeather);
 
-  if (!validatePrice(price)) {
-    showError("price-error", "Le prix doit être un nombre supérieur à zéro.");
-    isValid = false;
-  } else {
-    showError("price-error", "");
-  }
-
-  const validImage = await validateImageUrl(image);
-
-  if (!validImage) {
-    showError("image-error", "Veuillez saisir une URL d'image valide.");
-    isValid = false;
-  } else {
-    showError("image-error", "");
-  }
-
-  return isValid;
-}
-
-async function validateEditForm() {
-  let isValid = true;
-
-  const name = document.getElementById("edit-plant-name").value.trim();
-  const scientificName = document
-    .getElementById("edit-plant-scientific-name")
-    .value.trim();
-  const category = document.getElementById("edit-plant-category").value;
-  const exposure = document.getElementById("edit-plant-exposure").value;
-  const quantity = document.getElementById("edit-plant-quantity").value;
-  const price = document.getElementById("edit-plant-price").value;
-  const image = document.getElementById("edit-plant-image").value.trim();
-  const plantId = document.getElementById("edit-plant-id").value;
-
-  const nameExists = plants.some((plant) => {
-    if (plantId === plant.id) return false;
-    return plant.nom === name;
-  });
-
-  if (!validateName(name)) {
-    showError(
-      "name-error",
-      "Le nom doit contenir entre 2 et 50 caractères valides.",
-    );
-    isValid = false;
-  } else if (nameExists) {
-    showError("edit-name-error", "Le nom doit être unique.");
-    isValid = false;
-  } else {
-    showError("edit-name-error", "");
-  }
-
-  const scientificNameExists = plants.some((plant) => {
-    if (plantId === plant.id) return false;
-    return plant.nomScientifique === scientificName;
-  });
-
-  if (!validateScientificName(scientificName)) {
-    showError(
-      "scientific-name-error",
-      "Le nom scientifique doit contenir entre 2 et 80 caractères valides.",
-    );
-    isValid = false;
-  } else if (scientificNameExists) {
-    showError(
-      "edit-scientific-name-error",
-      "Le nom scientifique doit être unique.",
-    );
-    isValid = false;
-  } else {
-    showError("edit-scientific-name-error", "");
-  }
-
-  if (!validateCategory(category)) {
-    showError("edit-category-error", "Veuillez choisir une catégorie.");
-    isValid = false;
-  } else {
-    showError("edit-category-error", "");
-  }
-
-  if (!validateExposure(exposure)) {
-    showError("edit-exposure-error", "Veuillez choisir une exposition.");
-    isValid = false;
-  } else {
-    showError("edit-exposure-error", "");
-  }
-
-  if (!validateQuantity(quantity)) {
-    showError(
-      "edit-quantity-error",
-      "La quantité doit être un entier positif ou nul.",
-    );
-    isValid = false;
-  } else {
-    showError("edit-quantity-error", "");
-  }
-
-  if (!validatePrice(price)) {
-    showError(
-      "edit-price-error",
-      "Le prix doit être un nombre supérieur à zéro.",
-    );
-    isValid = false;
-  } else {
-    showError("edit-price-error", "");
-  }
-
-  const validImage = await validateImageUrl(image);
-
-  if (!validImage) {
-    showError("edit-image-error", "Veuillez saisir une URL d'image valide.");
-    isValid = false;
-  } else {
-    showError("edit-image-error", "");
-  }
-
-  return isValid;
-}
+restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
+loadPlants();
 
 function showError(elementId, message) {
   document.getElementById(elementId).textContent = message;
 }
-
-const plantGrid = document.getElementById("plant-grid");
 
 async function loadPlants() {
   try {
@@ -484,7 +314,7 @@ function addPlant() {
 
   plants.push(newPlant);
 
-  savePlants();
+  savePlants(plants);
 
   applyFilters();
 
@@ -514,7 +344,7 @@ function updatePlant() {
   plant.prix = Number(document.getElementById("edit-plant-price").value);
   plant.image = document.getElementById("edit-plant-image").value.trim();
 
-  savePlants();
+  savePlants(plants);
 
   applyFilters();
 
@@ -529,7 +359,7 @@ function deletePlant(plantId) {
     return plant.id !== plantId;
   });
 
-  savePlants();
+  savePlants(plants);
 
   applyFilters();
 
@@ -537,52 +367,6 @@ function deletePlant(plantId) {
 
   updateStockKPIs();
 }
-
-restoreControlValues();
-loadPlants();
-
-openAddDialogButton.addEventListener("click", function () {
-  addPlantDialog.showModal();
-});
-
-closeAddDialogButton.addEventListener("click", function () {
-  addPlantDialog.close();
-});
-
-cancelAddButton.addEventListener("click", function () {
-  addPlantDialog.close();
-});
-
-plantForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  const validForm = await validateForm();
-
-  if (validForm) {
-    addPlant();
-    plantForm.reset();
-    addPlantDialog.close();
-  }
-});
-
-const cancelEditButton = document.getElementById("cancel-edit");
-
-cancelEditButton.addEventListener("click", function () {
-  document.getElementById("edit-plant").hidden = true;
-  document.getElementById("edit-plant-form").reset();
-});
-
-const editPlantForm = document.getElementById("edit-plant-form");
-
-editPlantForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  const validEditForm = await validateEditForm();
-
-  if (validEditForm) {
-    updatePlant();
-  }
-});
 
 function updateTotalReferences() {
   const totalReferences = document.getElementById("total-references");
@@ -629,13 +413,6 @@ async function getCityCoordinates(city) {
     country: cityData.country,
   };
 }
-
-const weatherButton = document.getElementById("weather-button");
-const weatherResults = document.getElementById("weather-results");
-
-cityInput.addEventListener("input", saveControlValues);
-
-weatherButton.addEventListener("click", displayWeather);
 
 async function displayWeather() {
   const city = cityInput.value.trim();
@@ -923,46 +700,4 @@ function sortPlants(plantsToSort) {
   }
 
   return sortedPlants;
-}
-
-searchInput.addEventListener("input", function () {
-  currentPage = 1;
-  applyFilters();
-  saveControlValues();
-});
-
-categoryFilter.addEventListener("change", function () {
-  currentPage = 1;
-  applyFilters();
-  saveControlValues();
-});
-
-sortSelect.addEventListener("change", function () {
-  currentPage = 1;
-  applyFilters();
-  saveControlValues();
-});
-
-function savePlants() {
-  localStorage.setItem("plants", JSON.stringify(plants));
-}
-
-function saveControlValues() {
-  sessionStorage.setItem("cityInput", cityInput.value);
-  sessionStorage.setItem("searchInput", searchInput.value);
-  sessionStorage.setItem("categoryFilter", categoryFilter.value);
-  sessionStorage.setItem("sortSelect", sortSelect.value);
-}
-
-function restoreControlValues() {
-  const cityInputSessionStorage = sessionStorage.getItem("cityInput");
-  const searchInputSessionStorage = sessionStorage.getItem("searchInput");
-  const categoryFilterSessionStorage = sessionStorage.getItem("categoryFilter");
-  const sortSelectSessionStorage = sessionStorage.getItem("sortSelect");
-
-  if (cityInputSessionStorage !== null) cityInput.value = cityInputSessionStorage;
-  if (searchInputSessionStorage !== null) searchInput.value = searchInputSessionStorage;
-  if (categoryFilterSessionStorage !== null)
-    categoryFilter.value = categoryFilterSessionStorage;
-  if (sortSelectSessionStorage !== null) sortSelect.value = sortSelectSessionStorage;
 }
