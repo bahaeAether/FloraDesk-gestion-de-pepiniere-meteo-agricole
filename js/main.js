@@ -10,6 +10,7 @@ import {
   updateTotalReferences,
   updateStockKPIs,
   deletePlant,
+  displayPlants,
 } from "./plants.js";
 
 import {
@@ -106,120 +107,6 @@ weatherButton.addEventListener("click", function () {
 restoreControlValues(cityInput, searchInput, categoryFilter, sortSelect);
 loadPlants(plantGrid, applyFilters, updateTotalReferences, updateStockKPIs);
 
-function displayPlants(plants) {
-  plantGrid.innerHTML = "";
-
-  if (plants.length === 0) {
-    const emptyMessage = document.createElement("div");
-
-    emptyMessage.classList.add("empty-state");
-
-    const emoji = document.createElement("span");
-    emoji.textContent = "🌱";
-
-    const title = document.createElement("h3");
-    title.textContent = "Votre inventaire est vide";
-
-    const description = document.createElement("p");
-    description.textContent =
-      "Aucune plante n'est disponible pour le moment. Ajoutez votre première plante pour commencer.";
-
-    emptyMessage.append(emoji, title, description);
-    plantGrid.appendChild(emptyMessage);
-
-    return;
-  }
-
-  plants.forEach((plant) => {
-    const card = document.createElement("article");
-    card.classList.add("plant-card");
-
-    const image = document.createElement("img");
-
-    image.classList.add("plant-image");
-    image.alt = `Image de ${plant.nom}`;
-
-    if (plant.image) {
-      image.src = plant.image;
-      image.addEventListener("error", () => {
-        image.src = "assets/images/plant-placeholder.png";
-      });
-    } else {
-      image.src = "assets/images/plant-placeholder.png";
-    }
-
-    const name = document.createElement("h3");
-    name.textContent = plant.nom;
-
-    const scientificName = document.createElement("p");
-    scientificName.textContent = plant.nomScientifique;
-
-    const category = document.createElement("p");
-    category.textContent = `Catégorie : ${plant.categorie}`;
-
-    const exposure = document.createElement("p");
-    exposure.textContent = `Exposition : ${plant.exposition}`;
-
-    const quantity = document.createElement("p");
-    quantity.textContent = `Quantité : ${plant.quantite}`;
-
-    if (plant.quantite <= 5) {
-      const stockWarning = document.createElement("span");
-
-      stockWarning.classList.add("stock-warning");
-      stockWarning.textContent = "Stock critique";
-
-      quantity.appendChild(stockWarning);
-    }
-
-    const price = document.createElement("p");
-    price.textContent = `Prix : ${plant.prix} DH`;
-
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Modifier";
-    editButton.classList.add("edit-button");
-
-    editButton.addEventListener("click", function () {
-      openEditForm(plant.id);
-    });
-
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Supprimer";
-    deleteButton.classList.add("delete-button");
-
-    deleteButton.addEventListener("click", function () {
-      const confirmed = confirm(
-        `Voulez-vous vraiment supprimer ${plant.nom} ?`,
-      );
-
-      if (confirmed) {
-        deletePlant(
-          plant.id,
-          applyFilters,
-          updateTotalReferences,
-          updateStockKPIs,
-        );
-      }
-    });
-
-    card.append(
-      image,
-      name,
-      scientificName,
-      category,
-      exposure,
-      quantity,
-      price,
-      editButton,
-      deleteButton,
-    );
-
-    plantGrid.appendChild(card);
-  });
-}
-
 function openEditForm(plantId) {
   const plant = plants.find(function (item) {
     return item.id === plantId;
@@ -311,6 +198,16 @@ function applyFilters() {
     sortSelect,
     plantGrid,
     pagination,
-    displayPlants,
+    function (plantsToDisplay) {
+      displayPlants(
+        plantsToDisplay,
+        plantGrid,
+        openEditForm,
+        deletePlant,
+        applyFilters,
+        updateTotalReferences,
+        updateStockKPIs,
+      );
+    },
   );
 }
