@@ -80,7 +80,7 @@ Aucun framework JavaScript n'est utilisé.
 ## 📁 Structure du projet
 
 ```text
-FloraDesk/
+FloraDesk-gestion-de-pepiniere-meteo-agricole/
 │
 ├── index.html
 │
@@ -116,7 +116,7 @@ git clone https://github.com/bahaeAether/FloraDesk-gestion-de-pepiniere-meteo-ag
 ### 2. Accéder au dossier du projet
 
 ```bash
-cd FloraDesk
+cd FloraDesk-gestion-de-pepiniere-meteo-agricole
 ```
 
 ### 3. Lancer l'application
